@@ -1,0 +1,92 @@
+<div class="page">
+  <h1>List of communities</h1>
+
+  <div class="subheader-bar">
+  <!-- TODO: filter subscrit i local -->
+    <% if current_user %>
+      <%= form_with url: "/communities", method: :get, local: true, class: 'filter-form' do |form| %>
+        <%= form.hidden_field :type, value: params[:type] %>
+        <label>
+          <%= form.radio_button :filter_type, 'local' %>
+          Local
+        </label>
+        <label>
+          <%= form.radio_button :filter_type, 'subscribed' %>
+          Subscribed
+        </label>
+        <%= form.submit "Filter"%>
+      <% end %>
+    <% end %>
+    <%= link_to "Create community", new_community_path, class: "generic-button" %>
+  </div>
+
+
+  <div id="communities">
+    <table class="communities-table">
+      <thead class="communities-table-head">
+        <tr class="communities-table-row">
+          <th>Name</th>
+          <th>Subscribers</th>
+          <th>Posts</th>
+          <th>Comments</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% if params[:filter_type] == 'subscribed' %>
+        <% @communities.each do |community| %>
+          <% if !community.name.empty? %>
+            <% current_user.subscriptions.each do |auxCom| %>
+              <%if auxCom.community_id == community.id %>
+
+              <tr class="communities-table-row communities-table-hover-highlight">
+              <td><%= link_to(community.name, community, class: "secondary-button") %></td>
+              <td><%= community.subscriptions.count %></td>
+              <td><%= community.posts.count %></td>
+              <td><%= community.comments.count %></td>
+              <td>
+                <% if current_user %>
+                  <% if current_user.subscriptions.exists?(community: community) %>
+                    <%= link_to "Unsubscribe", unsubscribe_path(community), method: :delete, class: "secondary-button" %>
+                  <% else %>
+                    <%= link_to "Subscribe", subscribe_path(community), method: :post, class: "secondary-button" %>
+                  <% end %>
+                <% else %>
+                  <span class="secondary-button-disabled">Subscribe</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+              <% end %>
+            <% end %>
+        <% end %>
+        <% else %>
+        <% @communities.each do |community| %>
+          <% if !community.name.empty? %>
+
+              <tr class="communities-table-row communities-table-hover-highlight">
+              <td><%= link_to(community.name, community, class: "secondary-button") %></td>
+              <td><%= community.subscriptions.count %></td>
+              <td><%= community.posts.count %></td>
+              <td><%= community.comments.count %></td>
+              <td>
+                <% if current_user %>
+                  <% if current_user.subscriptions.exists?(community: community) %>
+                    <%= link_to "Unsubscribe", unsubscribe_path(community), method: :delete, class: "secondary-button" %>
+                  <% else %>
+                    <%= link_to "Subscribe", subscribe_path(community), method: :post, class: "secondary-button" %>
+                  <% end %>
+                <% else %>
+                  <span class="secondary-button-disabled">Subscribe</span>
+                <% end %>
+              </td>
+            </tr>
+            <% end %>
+        <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
